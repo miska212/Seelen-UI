@@ -16,6 +16,7 @@ bluetooth:
   scanning: Scanning for devices
 context_menu:
   add_custom_text: Add custom text item
+  customize: Customize Toolbar
   modules: Modules
   remove: Remove Module
   reorder_disable: Lock toolbar
@@ -23,6 +24,14 @@ context_menu:
   restore: Restore to Default
   settings: Settings
   task_manager: Task Manager
+customize:
+  all_added: All available segments are already on your toolbar.
+  done: Done
+  drop_to_remove: Drop here to remove from toolbar
+  no_results: No matching segments found.
+  search_placeholder: Search segments...
+  subtitle: Drag segments onto the toolbar to add them, reorder freely, or drag items up here to hide them.
+  title: Customize Toolbar
 media:
   default_multimedia_volume: Multimedia Volume
   device:

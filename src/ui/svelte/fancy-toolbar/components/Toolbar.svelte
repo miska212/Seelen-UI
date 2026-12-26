@@ -12,11 +12,15 @@
   import { listToGroups, plugins, restoreStateToDefault, toolbarActions, toolbarState } from "../state/items.svelte.ts";
   import { settingsState } from "../state/settings.svelte.ts";
   import { hiddenByAutohide, setToolbarIsDraggingItem } from "../state/hidden.svelte.ts";
+  import { CUSTOMIZE_REMOVE_ZONE_ID, customizeState } from "../state/customize.svelte.ts";
   import { windowsState } from "../state/windows.svelte.ts";
   import { matchIds } from "../utils.ts";
+  import { Icon } from "libs/ui/svelte/components/Icon";
+  import type { IconName } from "libs/ui/icons";
   import ItemsGroup from "./ItemsGroup.svelte";
   import CornerAction from "./CornerAction.svelte";
   import Item from "./Item.svelte";
+  import CustomizeOverlay from "./CustomizeOverlay.svelte";
 
   // Workaround for https://github.com/clauderic/dnd-kit/issues/2112
   const manager = createDragDropManager();
@@ -51,6 +55,9 @@
     Widget.self.webview
       .listen(onContextMenuClickEvent, ({ payload }) => {
         const { key } = payload as any;
+        if (key === "customize") {
+          customizeState.toggle();
+        }
         if (key === "reoder") {
           toolbarState.state = {
             ...toolbarState.state,
@@ -131,6 +138,13 @@
         { type: "Separator" },
         {
           type: "Item",
+          key: "customize",
+          icon: "TbLayoutGridAdd",
+          label: $t("context_menu.customize"),
+          callbackEvent: onContextMenuClickEvent,
+        },
+        {
+          type: "Item",
           key: "reoder",
           icon: toolbarState.isReorderDisabled ? "VscUnlock" : "VscLock",
           label: $t(
@@ -168,23 +182,88 @@
 
   // ── DnD ──────────────────────────────────────────────────────────────────
 
+  const PALETTE_PREFIX = "palette::";
+  const GROUP_PREFIX = "group::";
+
+  function isPaletteId(id: unknown): id is string {
+    return typeof id === "string" && id.startsWith(PALETTE_PREFIX);
+  }
+
+  function isGroupId(id: unknown): id is string {
+    return typeof id === "string" && id.startsWith(GROUP_PREFIX);
+  }
+
+  function isBarItemId(id: unknown): id is string {
+    return typeof id === "string" &&
+      !isPaletteId(id) &&
+      !isGroupId(id) &&
+      id !== CUSTOMIZE_REMOVE_ZONE_ID;
+  }
+
+  function handleDragStart(event: any) {
+    setToolbarIsDraggingItem(true);
+    const sourceId = event?.operation?.source?.id;
+    customizeState.setDraggingSource(isPaletteId(sourceId) ? "palette" : "bar");
+  }
+
   function handleDragOver(event: any) {
+    const sourceId = event?.operation?.source?.id;
+    const targetId = event?.operation?.target?.id;
+    if (!isBarItemId(sourceId) || !isBarItemId(targetId)) {
+      return;
+    }
+
     const temp = toolbarState.items.map((item) => (typeof item === "string" ? item : item.id));
     const newIds = move(temp, event);
     toolbarState.items = newIds.map((id) => toolbarState.items.find((i) => matchIds(i, id))!);
   }
 
-  function handleDragStart() {
-    setToolbarIsDraggingItem(true);
-  }
-
-  function handleDragEnd() {
+  function handleDragEnd(event: any) {
     setToolbarIsDraggingItem(false);
+    customizeState.setDraggingSource(null);
+
+    if (event?.canceled) return;
+
+    const sourceId = event?.operation?.source?.id;
+    const targetId = event?.operation?.target?.id;
+    if (!sourceId || !targetId) return;
+
+    if (isPaletteId(sourceId)) {
+      const pluginId = sourceId.slice(PALETTE_PREFIX.length) as PluginId;
+      if (isGroupId(targetId)) {
+        const placement = targetId.slice(GROUP_PREFIX.length) as "left" | "center" | "right";
+        toolbarActions.insertItemInGroup(pluginId, placement);
+      } else if (isBarItemId(targetId)) {
+        const targetIndex = toolbarState.items.findIndex((i) => matchIds(i, targetId));
+        if (targetIndex !== -1) {
+          toolbarActions.insertItemAt(pluginId, targetIndex);
+        } else {
+          toolbarActions.addItem(pluginId);
+        }
+      }
+      return;
+    }
+
+    if (isBarItemId(sourceId) && targetId === CUSTOMIZE_REMOVE_ZONE_ID) {
+      toolbarActions.removeItem(sourceId);
+    }
   }
 
   // ── Resolve overlay item ──────────────────────────────────────────────────
 
+  function resolveOverlayPalette(sourceId: string) {
+    if (!isPaletteId(sourceId)) return null;
+    const pluginId = sourceId.slice(PALETTE_PREFIX.length) as PluginId;
+    const plugin = plugins.value.find((p) => p.id === pluginId);
+    if (!plugin) return null;
+    return {
+      label: getResourceText(plugin.metadata.displayName, locale.value),
+      icon: plugin.icon,
+    };
+  }
+
   function resolveOverlayModule(sourceId: string) {
+    if (isPaletteId(sourceId)) return null;
     const entry = toolbarState.items.find((i) => matchIds(i, sourceId));
     if (!entry) return null;
     if (typeof entry === "string") {
@@ -203,37 +282,52 @@
   }
 </script>
 
-<div
-  role="toolbar"
-  tabindex="0"
-  class="ft-bar {settingsState.position.toLowerCase()}"
-  class:ft-bar-hidden={hiddenByAutohide.value}
-  data-has-margin={!!settingsState.margin}
-  data-there-is-maximized-on-background={windowsState.thereIsMaximizedOnBg}
-  oncontextmenu={handleContextMenu}
+<DragDropProvider
+  {manager}
+  onDragStart={handleDragStart}
+  onDragOver={handleDragOver}
+  onDragEnd={handleDragEnd}
 >
-  <CornerAction />
-  <BackgroundByLayers />
+  {#if customizeState.active}
+    <CustomizeOverlay />
+  {/if}
 
-  <DragDropProvider
-    {manager}
-    onDragStart={handleDragStart}
-    onDragOver={handleDragOver}
-    onDragEnd={handleDragEnd}
+  <div
+    role="toolbar"
+    tabindex="0"
+    class="ft-bar {settingsState.position.toLowerCase()}"
+    class:ft-bar-hidden={hiddenByAutohide.value}
+    class:ft-bar-customizing={customizeState.active}
+    data-has-margin={!!settingsState.margin}
+    data-there-is-maximized-on-background={windowsState.thereIsMaximizedOnBg}
+    oncontextmenu={handleContextMenu}
   >
+    <CornerAction />
+    <BackgroundByLayers />
+
     <ItemsGroup placement="left" items={groups.left} {itemIndexById} />
     <ItemsGroup placement="center" items={groups.center} {itemIndexById} />
     <ItemsGroup placement="right" items={groups.right} {itemIndexById} />
 
-    <DragOverlay>
-      {#snippet children(source)}
+    <CornerAction />
+  </div>
+
+  <DragOverlay>
+    {#snippet children(source)}
+      {@const paletteItem = resolveOverlayPalette(source.id as string)}
+      {#if paletteItem}
+        <div class="ft-customize-tile ft-customize-tile-overlay">
+          <span class="ft-customize-tile-icon">
+            <Icon iconName={paletteItem.icon as IconName} />
+          </span>
+          <span class="ft-customize-tile-label">{paletteItem.label}</span>
+        </div>
+      {:else}
         {@const module = resolveOverlayModule(source.id as string)}
         {#if module}
           <Item {module} placement={resolveOverlayPlacement(source.id as string)} />
         {/if}
-      {/snippet}
-    </DragOverlay>
-  </DragDropProvider>
-
-  <CornerAction />
-</div>
+      {/if}
+    {/snippet}
+  </DragOverlay>
+</DragDropProvider>

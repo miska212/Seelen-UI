@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import { settings } from "../../../../state/mod";
 import type { FancyToolbarSettings, FancyToolbarSide, HideMode } from "@seelen-ui/lib/types";
 
@@ -83,4 +84,18 @@ export function setToolbarDelayToHide(delayToHide: number) {
  */
 export function setToolbarShowOnShellFocus(showOnShellFocus: boolean) {
   patchToolbarConfig({ showOnShellFocus });
+}
+
+/**
+ * Sets whether the toolbar overlays applications instead of reserving screen space
+ */
+export function setToolbarOverlayMode(overlayMode: boolean) {
+  patchToolbarConfig({ overlayMode });
+}
+
+/**
+ * Opens the full-screen toolbar customization overlay
+ */
+export function openToolbarCustomize() {
+  return emit("fancy-toolbar::customize", { active: true });
 }

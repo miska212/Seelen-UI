@@ -41,6 +41,17 @@ body {
     bottom: 0;
   }
 
+  &:has(.ft-customize-overlay) {
+    inset: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &:has(.ft-customize-overlay):has(.ft-bar.top) {
+    flex-direction: column-reverse;
+  }
+
   &:not(:hover) {
     &:has(.ft-bar-hidden.top) {
       transform: translate3d(0, calc(var(--config-height) * -1), 0);

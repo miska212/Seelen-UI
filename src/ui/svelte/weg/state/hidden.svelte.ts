@@ -1,6 +1,7 @@
 import { HideMode, WegAttentionReveal, WindowAttention } from "@seelen-ui/lib/types";
 import { virtualDesktops } from "./getters.svelte.ts";
 import { settingsState } from "./settings.svelte.ts";
+import { customizeState } from "./customize.svelte.ts";
 import { systemState } from "./system.svelte.ts";
 import { windowsState } from "./windows.svelte.ts";
 import { isThisWebviewFocused, isTouchPrimary } from "libs/ui/svelte/utils";
@@ -74,7 +75,7 @@ $effect.root(() => {
         break;
     }
 
-    if (_isDraggingItem) {
+    if (_isDraggingItem || customizeState.active) {
       hidden = false;
       flush = true;
     }

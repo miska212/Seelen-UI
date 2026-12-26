@@ -5,7 +5,7 @@ import { Button, InputNumber, message, Select, Switch, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { OptionsFromEnum } from "../../../shared/utils/app.ts";
-import { getWegConfig, importFromWindowsTaskbar, patchWegConfig } from "./application.ts";
+import { getWegConfig, importFromWindowsTaskbar, openWegCustomize, patchWegConfig } from "./application.ts";
 import { getDevTools } from "../../../developer/application.ts";
 
 import { SettingsGroup, SettingsOption, SettingsSubGroup } from "../../../../components/SettingsBox/index.tsx";
@@ -36,6 +36,23 @@ export const SeelenWegSettings = () => {
     <>
       <SettingsGroup>
         <SettingsSubGroup label={t("weg.label")}>
+          <SettingsOption>
+            <div>{t("weg.customize.label")}</div>
+            <Button
+              type="primary"
+              icon={<Icon iconName="TbLayoutGridAdd" size={16} />}
+              onClick={() => openWegCustomize()}
+            >
+              {t("weg.customize.button")}
+            </Button>
+          </SettingsOption>
+          <SettingsOption>
+            <div>{t("weg.overlay_mode")}</div>
+            <Switch
+              checked={settings.overlayMode}
+              onChange={(value) => patchWegConfig({ overlayMode: value })}
+            />
+          </SettingsOption>
           <SettingsOption>
             <div>{t("weg.width")}</div>
             <Select

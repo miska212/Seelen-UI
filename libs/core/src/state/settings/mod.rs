@@ -59,6 +59,9 @@ pub struct FancyToolbarSettings {
     /// On overlap hide mode: show the toolbar while a shell surface (start menu, desktop or any
     /// other non-interactable window) has the focus, even if it is overlapped.
     pub show_on_shell_focus: bool,
+    /// Overlay mode: keep applications able to extend underneath the toolbar instead of reserving
+    /// screen space via Windows AppBar.
+    pub overlay_mode: bool,
 }
 
 impl Default for FancyToolbarSettings {
@@ -74,6 +77,7 @@ impl Default for FancyToolbarSettings {
             delay_to_show: 100,
             delay_to_hide: 800,
             show_on_shell_focus: true,
+            overlay_mode: true,
         }
     }
 }
@@ -215,6 +219,9 @@ pub struct SeelenWegSettings {
     pub show_end_task: bool,
     /// Action to perform when middle-clicking a dock item
     pub middle_click_action: WegMiddleClickAction,
+    /// Overlay mode: keep applications able to extend underneath the dock instead of reserving
+    /// screen space via Windows AppBar.
+    pub overlay_mode: bool,
 }
 
 impl Default for SeelenWegSettings {
@@ -240,6 +247,7 @@ impl Default for SeelenWegSettings {
             show_end_task: false,
             split_windows: false,
             middle_click_action: WegMiddleClickAction::OpenNewInstance,
+            overlay_mode: true,
         }
     }
 }
@@ -853,5 +861,25 @@ mod tests {
             SeelenWegSettings::default().temporal_items_visibility,
             WegTemporalItemsVisibility::All
         );
+    }
+
+    #[test]
+    fn overlay_mode_defaults_to_true_for_toolbar_and_weg() {
+        assert!(FancyToolbarSettings::default().overlay_mode);
+        assert!(SeelenWegSettings::default().overlay_mode);
+
+        let tb_legacy: FancyToolbarSettings = serde_json::from_str("{}").unwrap();
+        assert!(tb_legacy.overlay_mode);
+
+        let weg_legacy: SeelenWegSettings = serde_json::from_str("{}").unwrap();
+        assert!(weg_legacy.overlay_mode);
+
+        let tb_off: FancyToolbarSettings =
+            serde_json::from_str(r#"{ "overlayMode": false }"#).unwrap();
+        assert!(!tb_off.overlay_mode);
+
+        let weg_off: SeelenWegSettings =
+            serde_json::from_str(r#"{ "overlayMode": false }"#).unwrap();
+        assert!(!weg_off.overlay_mode);
     }
 }

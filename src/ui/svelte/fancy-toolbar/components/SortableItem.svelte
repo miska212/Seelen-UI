@@ -3,6 +3,7 @@
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import { RestrictToHorizontalAxis } from "@dnd-kit/abstract/modifiers";
   import { toolbarState } from "../state/items.svelte.ts";
+  import { customizeState } from "../state/customize.svelte.ts";
   import Item from "./Item.svelte";
 
   interface Props {
@@ -22,9 +23,12 @@
       return index;
     },
     get disabled() {
-      return toolbarState.isReorderDisabled;
+      return !customizeState.active && toolbarState.isReorderDisabled;
     },
-    modifiers: [RestrictToHorizontalAxis],
+    get modifiers() {
+      return customizeState.active ? [] : [RestrictToHorizontalAxis];
+    },
+    data: { source: "bar" },
   });
 </script>
 

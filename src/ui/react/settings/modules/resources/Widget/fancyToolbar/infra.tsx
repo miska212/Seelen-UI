@@ -7,11 +7,13 @@ import { useTranslation } from "react-i18next";
 import { OptionsFromEnum } from "../../../shared/utils/app.ts";
 import {
   getToolbarConfig,
+  openToolbarCustomize,
   setToolbarDelayToHide,
   setToolbarDelayToShow,
   setToolbarHideMode,
   setToolbarItemSize,
   setToolbarMargin,
+  setToolbarOverlayMode,
   setToolbarPadding,
   setToolbarPosition,
   setToolbarShowOnShellFocus,
@@ -32,6 +34,29 @@ export function FancyToolbarSettings() {
     <>
       <SettingsGroup>
         <SettingsSubGroup label={t("toolbar.label")}>
+          <SettingsOption
+            label={t("toolbar.customize.label")}
+            action={
+              <Button
+                type="primary"
+                icon={<Icon iconName="TbLayoutGridAdd" size={16} />}
+                onClick={() => openToolbarCustomize()}
+              >
+                {t("toolbar.customize.button")}
+              </Button>
+            }
+          />
+
+          <SettingsOption
+            label={t("toolbar.overlay_mode")}
+            action={
+              <Switch
+                checked={settings.overlayMode}
+                onChange={setToolbarOverlayMode}
+              />
+            }
+          />
+
           <SettingsOption
             label={t("toolbar.item_size")}
             action={

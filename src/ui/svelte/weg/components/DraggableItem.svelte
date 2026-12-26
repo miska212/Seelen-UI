@@ -5,6 +5,7 @@
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from "@dnd-kit/abstract/modifiers";
   import { dockState } from "../state/items.svelte.ts";
+  import { customizeState } from "../state/customize.svelte.ts";
   import { CssHandled } from "libs/ui/svelte/utils/animations.ts";
 
   interface Props {
@@ -23,11 +24,13 @@
       return index;
     },
     get disabled() {
-      return dockState.isReorderDisabled;
+      return !customizeState.active && dockState.isReorderDisabled;
     },
     get modifiers() {
+      if (customizeState.active) return [];
       return [isHorizontalDock() ? RestrictToHorizontalAxis : RestrictToVerticalAxis];
     },
+    data: { source: "bar" },
   });
 </script>
 

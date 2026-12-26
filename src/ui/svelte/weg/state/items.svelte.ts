@@ -173,10 +173,61 @@ $effect.root(() => {
 
 export const dockStateActions = {
   remove(idToRemove: string) {
+    if (
+      idToRemove === HARDCODED_SEPARATOR_LEFT.id ||
+      idToRemove === HARDCODED_SEPARATOR_RIGHT.id
+    ) {
+      return;
+    }
     _dockState = {
       ..._dockState,
       items: _dockState.items.filter((item) => item.id !== idToRemove),
     };
+  },
+  removeOrUnpin(id: string) {
+    if (id === HARDCODED_SEPARATOR_LEFT.id || id === HARDCODED_SEPARATOR_RIGHT.id) return;
+    const item = _dockState.items.find((i) => i.id === id);
+    if (!item) return;
+    if (item.type === "AppOrFile") {
+      if (item.pinned) {
+        dockStateActions.unpinApp(id);
+      }
+      return;
+    }
+    dockStateActions.remove(id);
+  },
+  insertItemAt(item: WegItem, index: number) {
+    if (item.type === "Media" && _dockState.items.some((i) => i.type === "Media")) return;
+    if (
+      item.type === "Plugin" &&
+      _dockState.items.some((i) => i.type === "Plugin" && i.plugin === item.plugin)
+    ) {
+      return;
+    }
+    const next = [..._dockState.items];
+    const clamped = Math.max(0, Math.min(index, next.length));
+    next.splice(clamped, 0, item);
+    _dockState = { ..._dockState, items: next };
+  },
+  insertItemInGroup(item: WegItem, group: "left" | "center" | "right") {
+    if (item.type === "Media" && _dockState.items.some((i) => i.type === "Media")) return;
+    if (
+      item.type === "Plugin" &&
+      _dockState.items.some((i) => i.type === "Plugin" && i.plugin === item.plugin)
+    ) {
+      return;
+    }
+    const next = [..._dockState.items];
+    const idx1 = next.findIndex((i) => i.id === HARDCODED_SEPARATOR_LEFT.id);
+    const idx2 = next.findIndex((i) => i.id === HARDCODED_SEPARATOR_RIGHT.id);
+    if (group === "left" && idx1 !== -1) {
+      next.splice(idx1, 0, item);
+    } else if (group === "center" && idx2 !== -1) {
+      next.splice(idx2, 0, item);
+    } else {
+      next.push(item);
+    }
+    _dockState = { ..._dockState, items: next };
   },
   pinApp(id: string) {
     _dockState = {

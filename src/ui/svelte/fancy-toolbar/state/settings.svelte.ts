@@ -5,6 +5,7 @@ import { locale } from "../i18n/index.ts";
 import { declareDocumentAsLayeredHitbox } from "libs/ui/react/utils/layered.ts";
 import { systemState } from "./system.svelte.ts";
 import { settings as _settings } from "./getters.svelte.ts";
+import { customizeState } from "./customize.svelte.ts";
 import { dateState } from "libs/ui/svelte/runes/date.svelte.ts";
 import { rootEffectAsync } from "libs/ui/svelte/utils/RootEffect.svelte.ts";
 
@@ -24,6 +25,10 @@ const widgetRect = $derived.by(() => {
   }
   return rect;
 });
+
+const windowRect = $derived(
+  customizeState.active ? systemState.currentMonitor.rect : widgetRect,
+);
 
 class SettingsState {
   tooltipY = $derived(
@@ -78,6 +83,9 @@ class SettingsState {
   get showOnShellFocus(): boolean {
     return this.value.showOnShellFocus;
   }
+  get overlayMode(): boolean {
+    return this.value.overlayMode;
+  }
 }
 
 export const settingsState = new SettingsState();
@@ -92,18 +100,20 @@ $effect.root(() => {
 
 async function updateWidgetPosition() {
   const rect = widgetRect;
+  const fullRect = windowRect;
   const isTouch = isTouchPrimary.value;
   const hideMode = settingsState.hideMode;
+  const overlayMode = settingsState.overlayMode;
   const position = settingsState.position;
   const isReady = settingsState.isReady;
 
-  await Widget.self.setPosition(rect);
+  await Widget.self.setPosition(fullRect);
 
   if (!isReady) {
     return;
   }
 
-  if (hideMode === HideMode.Never || isTouch) {
+  if (!overlayMode && (hideMode === HideMode.Never || isTouch)) {
     await invoke(SeelenCommand.RegisterAppBar, {
       rect,
       edge: position as unknown as AppBarEdge,
@@ -133,7 +143,7 @@ $effect.root(() => {
     let unlisten: (() => void) | null = null;
     declareDocumentAsLayeredHitbox({
       getPhysicalRect: () => {
-        const r = widgetRect;
+        const r = windowRect;
         return { x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top };
       },
     }).then((unlistenFn) => {

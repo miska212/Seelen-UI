@@ -5,6 +5,7 @@
   import Toolbar from "./components/Toolbar.svelte";
   import { focused, widgetStatuses, windowsState } from "./state/windows.svelte.ts";
   import { settingsState } from "./state/settings.svelte.ts";
+  import { customizeState } from "./state/customize.svelte.ts";
 
   const startMenuExes = ["SearchHost.exe", "StartMenuExperienceHost.exe"];
 
@@ -17,7 +18,7 @@
       ),
   );
 
-  const showWidget = $derived(!topWindowIsFullscreen || focusedIsAppsMenu);
+  const showWidget = $derived(customizeState.active || !topWindowIsFullscreen || focusedIsAppsMenu);
   const setWidgetVisibility = debounce((value: boolean) => {
     if (value) {
       Widget.self.show();
@@ -37,6 +38,12 @@
       settingsState.isReady = true;
     });
   });
+  function handleKeyDown(e: KeyboardEvent) {
+    if (e.key === "Escape" && customizeState.active) {
+      customizeState.close();
+    }
+  }
 </script>
 
+<svelte:window onkeydown={handleKeyDown} />
 <Toolbar />

@@ -6,6 +6,7 @@
   import { evalActionSanboxed } from "./Evaluated/actionEvaluator.ts";
   import { getMenuForItem } from "../itemMenu.ts";
   import { settingsState } from "../state/settings.svelte.ts";
+  import { customizeState } from "../state/customize.svelte.ts";
   import { styleToString } from "../utils.ts";
   import { createRemoteDataResolver } from "../remoteData.svelte.ts";
   import { resolveScopes } from "libs/ui/svelte/utils/scopes.svelte.ts";
@@ -86,6 +87,7 @@
   // ── Event handlers ───────────────────────────────────────────────────────
 
   function handleClick() {
+    if (customizeState.active) return;
     evalActionSanboxed(self.id, onClickExec, scope);
   }
 

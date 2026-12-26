@@ -10,6 +10,7 @@ import type {
 import { getResourceText } from "libs/ui/react/utils/index.ts";
 import { locale } from "./i18n/index.ts";
 import { dockState, dockStateActions } from "./state/items.svelte.ts";
+import { customizeState } from "./state/customize.svelte.ts";
 import { isHorizontalDock } from "./state/settings.svelte.ts";
 import { plugins } from "./state/getters.svelte.ts";
 
@@ -33,6 +34,9 @@ async function handleBarMenuClick({ key, checked, value }: ContextMenuCallbackPa
         dockStateActions.removeMediaModule();
       }
 
+      break;
+    case "customize":
+      customizeState.toggle();
       break;
     case "reorder":
       dockState.state = {
@@ -136,6 +140,13 @@ export function getSeelenWegMenu(
         callbackEvent: MENU_EVENT,
       },
       { type: "Separator" },
+      {
+        type: "Item",
+        key: "customize",
+        icon: "TbLayoutGridAdd",
+        label: t("context_menu.customize"),
+        callbackEvent: MENU_EVENT,
+      },
       {
         type: "Item",
         key: "reorder",

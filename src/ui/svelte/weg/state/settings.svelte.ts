@@ -5,6 +5,7 @@ import { locale } from "../i18n/index.ts";
 import { declareDocumentAsLayeredHitbox } from "libs/ui/react/utils/layered.ts";
 import { systemState } from "./system.svelte.ts";
 import { settings as _settings } from "./getters.svelte.ts";
+import { customizeState } from "./customize.svelte.ts";
 import { dateState } from "libs/ui/svelte/runes/date.svelte.ts";
 import { rootEffectAsync } from "libs/ui/svelte/utils/RootEffect.svelte.ts";
 
@@ -71,6 +72,10 @@ const widgetRect = $derived.by(() => {
       hitboxRect.top = hitboxRect.bottom - size;
       webviewRect.top = isTouchPrimary.value ? hitboxRect.top : wa.bottom - Math.round((wa.bottom - wa.top) / 4);
       break;
+  }
+
+  if (customizeState.active) {
+    return { hitboxRect, webviewRect: { ...systemState.currentMonitor.rect } };
   }
 
   return { hitboxRect, webviewRect };
@@ -173,6 +178,10 @@ class SettingsState {
     return settings.showOnShellFocus;
   }
 
+  get overlayMode(): boolean {
+    return settings.overlayMode;
+  }
+
   get widgetRect() {
     return widgetRect;
   }
@@ -193,6 +202,7 @@ async function updateWidgetPosition() {
   const { hitboxRect, webviewRect } = widgetRect;
   const isTouch = isTouchPrimary.value;
   const hideMode = settings.hideMode;
+  const overlayMode = settings.overlayMode;
   const position = settings.position;
   const isReady = settingsState.isReady;
 
@@ -202,7 +212,7 @@ async function updateWidgetPosition() {
     return;
   }
 
-  if (hideMode === HideMode.Never || isTouch) {
+  if (!overlayMode && (hideMode === HideMode.Never || isTouch)) {
     await invoke(SeelenCommand.RegisterAppBar, {
       rect: hitboxRect,
       edge: position as any,

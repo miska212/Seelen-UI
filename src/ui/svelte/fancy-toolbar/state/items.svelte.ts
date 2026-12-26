@@ -225,7 +225,37 @@ export const toolbarActions = {
       items: [..._toolbarState.items, id],
     };
   },
+  insertItemAt(id: PluginId, index: number) {
+    if (!plugins.value.some((p) => p.id === id)) return;
+    if (_toolbarState.items.some((item) => matchIds(item, id))) return;
+    const next = [..._toolbarState.items];
+    const clamped = Math.max(0, Math.min(index, next.length));
+    next.splice(clamped, 0, id);
+    _toolbarState = {
+      ..._toolbarState,
+      items: next,
+    };
+  },
+  insertItemInGroup(id: PluginId, placement: "left" | "center" | "right") {
+    if (!plugins.value.some((p) => p.id === id)) return;
+    if (_toolbarState.items.some((item) => matchIds(item, id))) return;
+    const next = [..._toolbarState.items];
+    const idx1 = next.findIndex((i) => typeof i !== "string" && i.id === HARDCODED_SEPARATOR_LEFT.id);
+    const idx2 = next.findIndex((i) => typeof i !== "string" && i.id === HARDCODED_SEPARATOR_RIGHT.id);
+    if (placement === "left" && idx1 !== -1) {
+      next.splice(idx1, 0, id);
+    } else if (placement === "center" && idx2 !== -1) {
+      next.splice(idx2, 0, id);
+    } else {
+      next.push(id);
+    }
+    _toolbarState = {
+      ..._toolbarState,
+      items: next,
+    };
+  },
   removeItem(id: string) {
+    if (id === HARDCODED_SEPARATOR_LEFT.id || id === HARDCODED_SEPARATOR_RIGHT.id) return;
     _toolbarState = {
       ..._toolbarState,
       items: _toolbarState.items.filter((item) => !matchIds(item, id)),

@@ -97,6 +97,7 @@ const widgetRect = $derived.by(() => {
   if (
     tbConfig.enabled &&
     tbMonitorConfig.enabled &&
+    !tbConfig.overlayMode &&
     (tbConfig.hideMode === HideMode.Never || isTouchPrimary.value)
   ) {
     const tbSize = Math.round(
@@ -122,6 +123,7 @@ const widgetRect = $derived.by(() => {
   if (
     wegConfig.enabled &&
     wegMonitorConfig.enabled &&
+    !wegConfig.overlayMode &&
     (wegConfig.hideMode === HideMode.Never || isTouchPrimary.value)
   ) {
     const wegSize = Math.round(

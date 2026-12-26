@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import { invoke, SeelenCommand } from "@seelen-ui/lib";
 import { settings } from "../../../../state/mod";
 import type { SeelenWegSettings } from "@seelen-ui/lib/types";
@@ -35,4 +36,11 @@ export function getWegConfig(): SeelenWegSettings {
  */
 export async function importFromWindowsTaskbar(): Promise<number> {
   return await invoke(SeelenCommand.WegImportPinnedTaskbarItems);
+}
+
+/**
+ * Opens the full-screen dock customization overlay
+ */
+export function openWegCustomize() {
+  return emit("weg::customize", { active: true });
 }

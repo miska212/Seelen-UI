@@ -46,6 +46,37 @@ body {
 
   transition: transform 0.2s ease-in-out;
 
+  &:has(.weg-customize-overlay) {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+
+    > .taskbar {
+      margin: var(--config-margin);
+      flex-shrink: 0;
+    }
+  }
+
+  &:has(.weg-customize-overlay):has(.taskbar.top) {
+    flex-direction: column-reverse;
+  }
+
+  &:has(.weg-customize-overlay):has(.taskbar.left) {
+    flex-direction: row-reverse;
+  }
+
+  &:has(.weg-customize-overlay):has(.taskbar.right) {
+    flex-direction: row;
+  }
+
   &:not(:hover) {
     &:has(.taskbar.hidden.left) {
       transform: translate(calc(var(--dock-size) * -1), 0);

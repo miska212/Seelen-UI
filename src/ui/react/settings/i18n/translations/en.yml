@@ -311,6 +311,9 @@ sides:
 toolbar:
   auto_hide: Auto Hide
   auto_hide_touch_disabled: Auto hide is not available on touch screen devices
+  customize:
+    button: Customize
+    label: Customize Toolbar
   delay_to_hide: Delay to hide
   delay_to_show: Delay to show
   dock_side: Position
@@ -322,6 +325,7 @@ toolbar:
   item_size: Item Size
   label: Toolbar
   margin: Margin Size
+  overlay_mode: Overlay applications (do not reserve screen space)
   padding: Padding Size
   placeholder: {}
   show_on_shell_focus: Show when the start menu or desktop is focused
@@ -392,6 +396,9 @@ wall:
 weg:
   auto_hide: Auto Hide
   auto_hide_touch_disabled: Auto hide is not available on touch screen devices
+  customize:
+    button: Customize
+    label: Customize Dock
   delay_to_hide: Delay to hide
   delay_to_show: Delay to show
   dock_side: Position
@@ -432,6 +439,7 @@ weg:
   mode:
     full_width: Full screen width
     min_content: Small as can be
+  overlay_mode: Overlay applications (do not reserve screen space)
   padding: Padding
   reveal_on_attention:
     label: Show when an app requests attention
