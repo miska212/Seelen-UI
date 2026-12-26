@@ -1,0 +1,36 @@
+name: Build Windows Exe
+
+on:
+  push:
+    branches:
+      - feat/customize-and-overlay-mode
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          rust-targets: x86_64-pc-windows-msvc
+          cache-key-prefix: rust-build-x86_64-pc-windows-msvc
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build Hook DLL
+        run: cargo build --release --target x86_64-pc-windows-msvc -p sluhk
+
+      - name: Build Seelen UI (unsigned exe)
+        run: npx tauri build --ci --verbose --no-bundle --target x86_64-pc-windows-msvc --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Upload Windows exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: seelen-ui-windows-x64
+          path: |
+            target/x86_64-pc-windows-msvc/release/*.exe
+            target/x86_64-pc-windows-msvc/release/*.dll
+            target/x86_64-pc-windows-msvc/release/static/**/*
+          retention-days: 14
