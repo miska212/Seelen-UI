@@ -32,5 +32,7 @@ jobs:
           path: |
             target/x86_64-pc-windows-msvc/release/*.exe
             target/x86_64-pc-windows-msvc/release/*.dll
+            target/x86_64-pc-windows-msvc/release/SHA256SUMS
+            target/x86_64-pc-windows-msvc/release/SHA256SUMS.sig
             target/x86_64-pc-windows-msvc/release/static/**/*
           retention-days: 14

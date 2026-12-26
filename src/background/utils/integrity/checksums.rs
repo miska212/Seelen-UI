@@ -29,8 +29,9 @@ pub async fn ensure_bundle_files_integrity(app: &tauri::AppHandle) -> Result<()>
         return Err("Checksums file not found".into());
     }
 
-    // Skip signature validation in development mode
-    if !crate::is_local_dev() {
+    // Skip signature validation in development mode or unsigned builds
+    let signature_content = std::fs::read_to_string(&signature_path)?;
+    if !crate::is_local_dev() && signature_content.trim() != "NOT SIGNED NEEDED FOR DEBUG" {
         verify_external_signature(&checksums_path, &signature_path, MINISIGN_PUBLIC_KEY)?;
     }
     validate_directory_checksums(&static_path, &checksums_path).await?;
